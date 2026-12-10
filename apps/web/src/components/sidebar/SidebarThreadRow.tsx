@@ -3,6 +3,7 @@ import { useSharedThreadPullRequestBadge } from "~/state/pullRequests";
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
 import { asLaunchingThread } from "@t3tools/client-runtime/state/thread-inbox";
 import { ThreadHoverCard, ThreadHoverCardTrigger } from "../ThreadHoverCard";
+import { BufoStatusIcon, type BufoStatusKind } from "../BufoStatusIcon";
 import { ThreadTerminalStatusButton } from "../ThreadStatusIndicators";
 import { discardComposerDraft } from "../../lib/discardComposerDraft";
 import { formatWorktreePathForDisplay } from "../../worktreeCleanup";
@@ -41,27 +42,19 @@ import {
 
 import type { TimestampFormat } from "@t3tools/contracts/settings";
 import {
-  AlarmClockIcon,
   AlarmClockOffIcon,
   ArrowRightLeftIcon,
-  BotIcon,
   CheckIcon,
   CircleAlertIcon,
   CircleCheckIcon,
-  CircleDashedIcon,
-  CircleDotDashedIcon,
   ClockIcon,
   FolderGit2Icon,
   GitBranchIcon,
-  MessageCircleQuestionIcon,
   PinIcon,
   PinOffIcon,
-  ShieldQuestionIcon,
   SquarePenIcon,
   TerminalIcon,
   Undo2Icon,
-  UnplugIcon,
-  UserRoundIcon,
   XIcon,
 } from "lucide-react";
 import {
@@ -656,21 +649,8 @@ const dropVerbBadge: Record<SidebarDropVerb, ReactNode> = {
   ),
 };
 
-const TOP_STATUS_ICONS = {
-  connection: UnplugIcon,
-  working: CircleDashedIcon,
-  waiting: CircleDotDashedIcon,
-  input: MessageCircleQuestionIcon,
-  request: UserRoundIcon,
-  approval: ShieldQuestionIcon,
-  failed: CircleAlertIcon,
-  done: CircleCheckIcon,
-  woke: AlarmClockIcon,
-} as const;
-
-function TopStatusIcon(props: { icon: keyof typeof TOP_STATUS_ICONS; className: string }) {
-  const Icon = TOP_STATUS_ICONS[props.icon];
-  return <Icon aria-hidden className={cn("shrink-0", props.className)} />;
+function TopStatusIcon(props: { icon: BufoStatusKind; className: string }) {
+  return <BufoStatusIcon kind={props.icon} className={props.className} />;
 }
 
 type SidebarThreadRowProps = {
@@ -943,7 +923,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               : thread.goal?.status === "active"
                 ? gt({ context: "thread status: working on a goal" })`Goal`
                 : gt({ context: "thread status" })`Working`,
-          icon: "working" as const,
+          icon:
+            status === "preparing"
+              ? ("preparing" as const)
+              : thread.goal?.status === "active"
+                ? ("goal" as const)
+                : ("working" as const),
           className: "text-info-foreground",
         }
       : status === "waiting"
@@ -973,7 +958,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               : status === "limited"
                 ? {
                     label: gt({ context: "thread status: usage limited" })`Limited`,
-                    icon: "failed" as const,
+                    icon: "limited" as const,
                     className: "text-warning-foreground",
                   }
                 : status === "failed"
@@ -1004,7 +989,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               : status === "reconnecting"
                 ? gt`Reconnecting`
                 : gt`Offline`,
-          icon: "connection" as const,
+          icon: status === "offline" ? ("offline" as const) : ("connecting" as const),
           className: "text-muted-foreground",
         }
       : runStatus;
@@ -1509,7 +1494,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       providerEntryByInstanceId={props.providerEntryByInstanceId}
     />
   );
-  const activityTime = <RelativeTimeLabel timestamp={resolveThreadActivityTimestamp(thread)} />;
+  const activityTime = (
+    <span className="inline-flex items-center gap-1.5">
+      <BufoStatusIcon kind={variantAction === "unsettle" ? "settled" : "idle"} className="size-6" />
+      <RelativeTimeLabel timestamp={resolveThreadActivityTimestamp(thread)} />
+    </span>
+  );
   const runningSubagents = thread.runningSubagentCount ?? 0;
   const subagentsLabel = gt`${plural(
     { count: runningSubagents },
@@ -1531,7 +1521,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         side="top"
         label={subagentsLabel}
       >
-        <BotIcon aria-hidden className="size-3.5 shrink-0 text-icon-muted" />
+        <BufoStatusIcon kind="subagent" className="size-5" />
         {runningSubagents}
       </SharedTooltipTrigger>
     ) : null;
@@ -1552,7 +1542,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               topStatus.className,
             )}
           >
-            <AlarmClockIcon aria-hidden className="size-4 shrink-0" />
+            <BufoStatusIcon kind="woke" className="size-7" />
             <span role="status">{topStatus.label}</span>
           </button>
         }
@@ -1563,8 +1553,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         }
       />
     ) : (
-      <span className={cn("inline-flex items-center gap-1 font-medium", topStatus.className)}>
-        <TopStatusIcon icon={topStatus.icon} className="size-4" />
+      <span className={cn("inline-flex items-center gap-1.5 font-medium", topStatus.className)}>
+        <TopStatusIcon icon={topStatus.icon} className="size-7" />
         {/* Not a live region: a collapsed sidebar is inert, so
             BackgroundThreadAnnouncer and the open thread's
             timeline speak status changes instead. */}
@@ -1939,7 +1929,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                   ) : variantAction === "unsnooze" && props.snoozeWakeLabelText !== null ? (
                     <span className="inline-flex items-center gap-1 text-xs text-info-foreground tabular-nums">
                       {/* The clock tells a wake time from an age at a glance. */}
-                      <AlarmClockIcon aria-hidden className="size-3" />
+                      <BufoStatusIcon kind="snoozed" className="size-5" />
                       {props.snoozeWakeLabelText}
                     </span>
                   ) : (inFolder ? isWokeStatus : isWoke) ? (
@@ -1952,7 +1942,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                           onClick={handleAcknowledgeWokeClick}
                           className="inline-flex cursor-pointer items-center gap-1 rounded-sm text-xs font-medium text-warning-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                         >
-                          <AlarmClockIcon aria-hidden className="size-3" />
+                          <BufoStatusIcon kind="woke" className="size-5" />
                           <span role="status">
                             <T context="thread status: woke from snooze">Woke</T>
                           </span>
@@ -1973,11 +1963,15 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                         topStatus.className,
                       )}
                     >
-                      <TopStatusIcon icon={topStatus.icon} className="size-3" />
+                      <TopStatusIcon icon={topStatus.icon} className="size-6" />
                       {outline ? null : topStatus.label}
                     </span>
                   ) : outline ? null : (
-                    <span className="text-xs">
+                    <span className="inline-flex items-center gap-1 text-xs">
+                      <BufoStatusIcon
+                        kind={variantAction === "unsettle" ? "settled" : "idle"}
+                        className="size-5"
+                      />
                       <RelativeTimeLabel
                         timestamp={
                           variantAction === "unsettle"

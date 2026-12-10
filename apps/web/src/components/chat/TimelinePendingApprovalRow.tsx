@@ -5,7 +5,7 @@ import {
   PUSH_HOOKS_APPROVAL_QUESTION,
 } from "@t3tools/client-runtime/state/thread-requests";
 import { msg, T, useMessages, type Msg } from "gt-react";
-import { ShieldIcon } from "lucide-react";
+import { BufoStatusIcon } from "../BufoStatusIcon";
 import { memo, use } from "react";
 import { type PendingApproval } from "../../session-logic";
 import { InlineButton } from "../ui/button";
@@ -94,8 +94,8 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {canRespond ? (
             <>
-              <span className="inline-flex items-center gap-1 text-warning">
-                <ShieldIcon aria-hidden className="size-3 shrink-0" />
+              <span className="inline-flex items-center gap-1.5 text-warning">
+                <BufoStatusIcon kind="approval" className="size-5" />
                 <T>Waiting for approval</T>
               </span>
               {onRespondToApproval ? (

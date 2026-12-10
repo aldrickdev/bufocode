@@ -47,6 +47,7 @@ import {
   SIDEBAR_SORTABLE_DRAG_ENABLED,
 } from "./SidebarThreadRow";
 import { Button } from "../ui/button";
+import { BufoStatusIcon } from "../BufoStatusIcon";
 import {
   Menu,
   MenuItem,
@@ -302,17 +303,17 @@ export function SidebarThreadGroup(props: {
         />
         <span className="min-w-0 flex-1 truncate">{group.name}</span>
         {dot ? (
-          <span
-            className={cn(
-              "size-1.5 rounded-full",
+          <BufoStatusIcon
+            kind={
               dot === "attention"
-                ? "bg-warning"
+                ? "approval"
                 : dot === "failed"
-                  ? "bg-error"
+                  ? "failed"
                   : dot === "unread"
-                    ? "bg-success"
-                    : "bg-info",
-            )}
+                    ? "done"
+                    : "working"
+            }
+            className="size-5"
           />
         ) : null}
         {sharedWake ? (

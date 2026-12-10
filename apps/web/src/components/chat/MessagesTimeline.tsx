@@ -24,6 +24,7 @@ import { ThreadFindTimelineContext } from "./ThreadFindProvider";
 import { MarkdownFindContext } from "./markdownFindContext";
 import { ChatCanvasTimelineContext } from "./ChatCanvasContext";
 import { WorkLogBlock } from "./WorkLog";
+import { BufoStatusIcon } from "../BufoStatusIcon";
 import { TimelinePendingApprovalRow } from "./TimelinePendingApprovalRow";
 import type { WorktreeSetupSnapshot } from "@t3tools/contracts";
 import { deriveTimelineMinimapItems } from "./timelineMinimapItems";
@@ -1693,9 +1694,12 @@ const ConversationTimeline = memo(function ConversationTimeline({
             </div>
           )}
           {hideEmptyPlaceholder ? null : (
-            <p className="text-sm text-muted-foreground">
-              <T>Send a message to start the conversation.</T>
-            </p>
+            <div className="flex flex-col items-center gap-3">
+              <BufoStatusIcon kind="hello" className="size-20" />
+              <p className="text-sm text-muted-foreground">
+                <T>Send a message to start the conversation.</T>
+              </p>
+            </div>
           )}
         </div>
       </>

@@ -20,7 +20,8 @@ import {
   type VcsStatusResult,
 } from "@t3tools/contracts";
 import { msg, T, useGT, useMessages, Var, plural, part, select } from "gt-react";
-import { FolderGit2Icon, TerminalIcon } from "lucide-react";
+import { FolderGit2Icon } from "lucide-react";
+import { BufoStatusIcon } from "./BufoStatusIcon";
 import { m, type MessageResolver } from "../i18n/messages";
 import { useEnvironment, usePrimaryEnvironmentId } from "../state/environments";
 import { EnvironmentMachineIcon } from "./EnvironmentMachineIcon";
@@ -33,13 +34,7 @@ import {
   type ThreadPullRequestBadge,
 } from "@t3tools/client-runtime/thread-pull-requests";
 import { useRender } from "@base-ui/react/use-render";
-import {
-  type ComponentType,
-  type ReactNode,
-  type AnimationEvent,
-  type MouseEvent,
-  type ReactElement,
-} from "react";
+import { type ComponentType, type ReactNode, type MouseEvent, type ReactElement } from "react";
 import { cn } from "../lib/utils";
 import {
   preloadPullRequestDetailPanel,
@@ -961,16 +956,6 @@ export function terminalStatusFromRunningIds(
   };
 }
 
-function synchronizeTerminalPulse(event: AnimationEvent<SVGSVGElement>) {
-  if (event.animationName !== "status-pulse") return;
-
-  for (const animation of event.currentTarget.getAnimations()) {
-    if ("animationName" in animation && animation.animationName === "status-pulse") {
-      animation.startTime = 0;
-    }
-  }
-}
-
 export function ThreadTerminalStatusButton({
   threadRef,
   terminalIds,
@@ -1017,10 +1002,7 @@ export function ThreadTerminalStatusButton({
       }
       label={label}
     >
-      <TerminalIcon
-        className="size-3.5 motion-safe:animate-status-pulse"
-        onAnimationStart={synchronizeTerminalPulse}
-      />
+      <BufoStatusIcon kind="terminal" className="size-5 motion-safe:animate-status-pulse" />
     </SharedTooltipTrigger>
   );
 }
@@ -1075,16 +1057,20 @@ function ThreadStatusLabel({
           <span
             role="img"
             aria-label={label}
-            className={`inline-flex size-3.5 shrink-0 items-center justify-center ${status.colorClass}`}
+            className={`inline-flex size-5 shrink-0 items-center justify-center ${status.colorClass}`}
           />
         }
         label={label}
       >
-        <span
-          className={`size-[9px] rounded-full ${status.dotClass} ${
-            status.pulse ? "motion-safe:animate-status-pulse" : ""
-          }`}
-        />
+        {status.bufo ? (
+          <BufoStatusIcon kind={status.bufo} className="size-5" />
+        ) : (
+          <span
+            className={`size-[9px] rounded-full ${status.dotClass} ${
+              status.pulse ? "motion-safe:animate-status-pulse" : ""
+            }`}
+          />
+        )}
       </SharedTooltipTrigger>
     );
   }
@@ -1100,11 +1086,15 @@ function ThreadStatusLabel({
       }
       label={label}
     >
-      <span
-        className={`h-1.5 w-1.5 rounded-full ${status.dotClass} ${
-          status.pulse ? "motion-safe:animate-status-pulse" : ""
-        }`}
-      />
+      {status.bufo ? (
+        <BufoStatusIcon kind={status.bufo} className="size-5" />
+      ) : (
+        <span
+          className={`h-1.5 w-1.5 rounded-full ${status.dotClass} ${
+            status.pulse ? "motion-safe:animate-status-pulse" : ""
+          }`}
+        />
+      )}
       <span className="hidden md:inline">{label}</span>
     </SharedTooltipTrigger>
   );
@@ -1251,9 +1241,9 @@ export function ThreadRowTrailingStatus({ thread }: { thread: SidebarThreadSumma
           }
           label={terminalStatus.label}
         >
-          <TerminalIcon
-            className={`size-3 ${terminalStatus.pulse ? "motion-safe:animate-status-pulse" : ""}`}
-            onAnimationStart={synchronizeTerminalPulse}
+          <BufoStatusIcon
+            kind="terminal"
+            className={`size-5 ${terminalStatus.pulse ? "motion-safe:animate-status-pulse" : ""}`}
           />
         </SharedTooltipTrigger>
       ) : null}

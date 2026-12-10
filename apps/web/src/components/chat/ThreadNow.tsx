@@ -1,5 +1,5 @@
-import { CircleAlertIcon, RefreshCwIcon } from "lucide-react";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { BufoStatusIcon } from "../BufoStatusIcon";
 
 import { observeResize } from "~/lib/observeResize";
 import { threadSyncLabel, type ThreadSyncPhase } from "../../threadSync";
@@ -48,7 +48,7 @@ function ThreadNowLine({
       className={cn(lineClassName, "items-baseline")}
       data-thread-now-line="true"
     >
-      <span aria-hidden className="flex size-3.5 shrink-0 self-center items-center justify-center">
+      <span aria-hidden className="flex size-6 shrink-0 self-center items-center justify-center">
         {item.icon}
       </span>
       <span ref={textRef} className="min-w-0 truncate">
@@ -77,7 +77,11 @@ export function ThreadSyncStatus({ phase }: { readonly phase: ThreadSyncPhase })
       role={phase === "failed" ? "alert" : "status"}
       data-composer-sync-status={phase}
     >
-      {phase === "failed" ? <CircleAlertIcon aria-hidden /> : <RefreshCwIcon aria-hidden />}
+      {phase === "failed" ? (
+        <BufoStatusIcon kind="panic" className="size-5" />
+      ) : (
+        <BufoStatusIcon kind="preparing" className="size-5" />
+      )}
       <span className="truncate">{threadSyncLabel(phase, m)}</span>
     </div>
   );
