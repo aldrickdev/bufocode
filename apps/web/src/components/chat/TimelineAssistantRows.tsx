@@ -31,7 +31,6 @@ import { useV2ItemSupport } from "../../state/v2ItemSupport";
 import { TimelineRowCtx, TimelineRowActivityCtx, type TimelineRow } from "./timelineRowContext";
 import { MESSAGE_HEADING_LEVEL, MessageAuthorHeading } from "./TimelineRowParts";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
-import { type BufoStatusKind, InteractiveBufoIcon } from "../BufoStatusIcon";
 
 export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" }> }) {
   const ctx = use(TimelineRowCtx);
@@ -234,13 +233,6 @@ function AssistantMessageMeta({
   const ctx = use(TimelineRowCtx);
   const m = useMessages();
 
-  const signOffBufo: BufoStatusKind =
-    projectedItem?.item.status === "interrupted"
-      ? "bonk"
-      : projectedItem?.item.status === "failed"
-        ? "panic"
-        : "idle";
-
   return (
     <div
       className={cn(
@@ -275,14 +267,6 @@ function AssistantMessageMeta({
         >
           {formatDayAwareTimestamp(message.updatedAt, ctx.timestampFormat, undefined, undefined, m)}
         </SharedTooltipTrigger>
-      )}
-      {!message.streaming && (
-        <InteractiveBufoIcon
-          kind={signOffBufo}
-          hoverKind={signOffBufo === "idle" ? "done" : undefined}
-          boopKinds={["done", "hello", "woke"]}
-          className="size-4 opacity-80 transition-opacity hover:opacity-100"
-        />
       )}
     </div>
   );
