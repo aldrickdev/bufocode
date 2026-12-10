@@ -406,6 +406,11 @@ import { useRightPanelSurfaceClose } from "../hooks/useRightPanelSurfaceClose";
 import { ComposerBannerStack, type ComposerBannerStackItem } from "./chat/ComposerBannerStack";
 import { modelFallbackBannerItem } from "./chat/ComposerUsageLimits";
 import { ComposerSurface } from "./chat/ComposerSurface";
+import {
+  ComposerBufoPerch,
+  ThreadRestingBufoRow,
+  resolveThreadBufoState,
+} from "./chat/ComposerBufoPerch";
 import { resolveThreadSyncPhase } from "../threadSync";
 import { hasAvailableCompactionProvider } from "./chat/compaction.logic";
 import {
@@ -2861,6 +2866,9 @@ export default function ChatView(props: ChatViewProps) {
     setBranchMismatchDismissTick,
     showBranchMismatchBanner,
     threadStatusLine,
+    activeThreadSnoozed,
+    activeThreadSettled,
+    activeThreadWokeVisible,
     shortcuts: threadLifecycleShortcuts,
   } = useThreadLifecycle({
     environmentId,
@@ -3736,9 +3744,43 @@ export default function ChatView(props: ChatViewProps) {
     ]
       .filter((part) => part !== null)
       .join(" · ") || null;
+  const threadBufoState = resolveThreadBufoState(
+    {
+      isDraft: isDraftHeroState,
+      isPreparingWorktree,
+      isCompacting,
+      hasPendingApproval: activePendingApproval !== null,
+      hasPendingUserInput:
+        activePendingUserInput !== null || activeThreadShell?.hasPendingUserInput === true,
+      isWorking,
+      hasBackgroundWork: pendingBackgroundTasks.length > 0,
+      isOffline: activeEnvironmentUnavailable,
+      hasError: timelineThreadError !== null || activeLatestRun?.status === "failed",
+      hasPlanReady:
+        activeThreadShell?.hasActionableProposedPlan === true &&
+        activeThreadShell.interactionMode === "plan",
+      isSnoozed: activeThreadSnoozed,
+      isSettled: activeThreadSettled,
+      isWoke: activeThreadWokeVisible,
+    },
+    messages,
+  );
+  const showRestingBufoFooter =
+    isServerThread &&
+    !isDraftHeroState &&
+    !isWorking &&
+    !isPreparingWorktree &&
+    !isCompacting &&
+    pendingHandoff === null &&
+    !hasThreadNow &&
+    threadStatusLine === null &&
+    pendingGuestMessageCount === 0 &&
+    !hasQueuedTurns &&
+    missingWorkspace === null;
   // The end of the timeline holds the thread's present and next turns: what it is doing now,
   // its lifecycle status, guest messages awaiting you, then your queued messages.
   const timelineFooter =
+    !showRestingBufoFooter &&
     pendingHandoff === null &&
     !hasThreadNow &&
     threadStatusLine === null &&
@@ -3758,6 +3800,11 @@ export default function ChatView(props: ChatViewProps) {
         )}
         <ThreadNow key={routeThreadKey} attention={attentionNow} work={workNow} goal={goalNow} />
         {threadStatusLine}
+        {showRestingBufoFooter ? (
+          <div className="chat-content-lane">
+            <ThreadRestingBufoRow state={threadBufoState} />
+          </div>
+        ) : null}
         {pendingGuestMessageCount > 0 && isServerThread && activeThread ? (
           <GuestPendingMessages
             threadRef={scopeThreadRef(activeThread.environmentId, activeThread.id)}
@@ -4008,6 +4055,7 @@ export default function ChatView(props: ChatViewProps) {
                 ? { onOpenProjectSettings: handleOpenDraftProjectSettingsStable }
                 : {})}
               {...(threadFindEnabled ? { onFindInThread: openThreadFindStable } : {})}
+              statusBufo={threadBufoState}
             />
           </header>
         )}
@@ -4238,6 +4286,7 @@ export default function ChatView(props: ChatViewProps) {
                   >
                     <ChildThreadApprovals threadRef={activeThreadRef} />
                     <div className="relative">
+                      <ComposerBufoPerch state={threadBufoState} />
                       <ComposerSurface.Shell contextRow={showComposerContextStrip}>
                         <ComposerSurface.Host
                           inert={queuedRunEdit.isSaving}

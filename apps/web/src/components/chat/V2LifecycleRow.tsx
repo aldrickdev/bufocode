@@ -48,9 +48,7 @@ import {
   BotIcon,
   ChevronRightIcon,
   CircleStopIcon,
-  ArrowRightLeftIcon,
   ArrowRightIcon,
-  EraserIcon,
   GitForkIcon,
   MessageSquareIcon,
 } from "lucide-react";
@@ -677,7 +675,7 @@ function EnvironmentHandoffRow({
 /** Marks where `/clear` or an automation started a new provider session in this thread. */
 export function FreshSessionRow() {
   const gt = useGT();
-  return <TimelineSystemDivider label={gt`New session`} icon={EraserIcon} />;
+  return <TimelineSystemDivider label={gt`New session`} bufo="hello" />;
 }
 
 /** A same-harness model or effort change. Shows only what changed. */
@@ -719,7 +717,7 @@ export function HandoffRow(props: {
   return (
     <TimelineSystemDivider
       label={props.pending ? gt`Context handoff pending` : gt`Context handoff`}
-      icon={ArrowRightLeftIcon}
+      bufo={props.failed ? "bonk" : "zap"}
       showDetailSeparator={false}
       tone={props.failed ? "danger" : "neutral"}
       detail={

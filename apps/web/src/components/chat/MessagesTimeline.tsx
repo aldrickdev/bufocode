@@ -76,9 +76,7 @@ import { type ChatFileAttachment, type TurnDiffSummary } from "../../types";
 import {
   ArrowRightIcon,
   BotIcon,
-  CircleAlertIcon,
   MessagesSquareIcon,
-  Minimize2Icon,
   ChevronDownIcon,
   ChevronRightIcon,
 } from "lucide-react";
@@ -2077,11 +2075,7 @@ function ContextCompactionTimelineRow({
       : row.label;
   const content = (
     <span className="flex min-w-0 items-center gap-1.5">
-      {row.failed ? (
-        <CircleAlertIcon aria-hidden="true" className="size-3 shrink-0" />
-      ) : (
-        <Minimize2Icon aria-hidden="true" className="size-3" />
-      )}
+      <BufoStatusIcon kind={row.failed ? "bonk" : "compacting"} className="size-5" />
       {row.tokenCounts ? (
         <>
           {row.title ? (

@@ -53,7 +53,7 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import { useUiStateStore } from "../../uiStateStore";
 import { type ChatMessage, DEFAULT_INTERACTION_MODE } from "../../types";
-import { AlarmClockIcon, CheckCircle2Icon } from "lucide-react";
+import { BufoStatusIcon } from "../BufoStatusIcon";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { titleRegenerationToast } from "../threadTitleRegenerationToast";
 import { newMessageId } from "~/lib/utils";
@@ -671,7 +671,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
   const threadStatusLine = activeThreadSnoozed ? (
     limitRecoveryHoldsSnooze ? null : (
       <ThreadStatusLine
-        icon={<AlarmClockIcon />}
+        icon={<BufoStatusIcon kind="snoozed" className="size-5" />}
         label={
           snoozeWake
             ? gt`Snoozed, ${{ remaining: snoozeWake }} left`
@@ -685,7 +685,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
     )
   ) : activeThreadSettled ? (
     <ThreadStatusLine
-      icon={<CheckCircle2Icon />}
+      icon={<BufoStatusIcon kind="settled" className="size-5" />}
       label={
         settledAt
           ? gt`Settled ${{ time: formatRelativeTimeLabel(settledAt, undefined, messages) }}`
@@ -698,7 +698,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
     />
   ) : activeThreadWokeVisible ? (
     <ThreadStatusLine
-      icon={<AlarmClockIcon />}
+      icon={<BufoStatusIcon kind="woke" className="size-5" />}
       label={gt`Woke from snooze`}
       actionLabel={gt`Dismiss`}
       onAction={acknowledgeActiveThreadWokeStable}
@@ -782,5 +782,8 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
     setBranchMismatchDismissTick,
     showBranchMismatchBanner,
     threadStatusLine,
+    activeThreadSnoozed,
+    activeThreadSettled,
+    activeThreadWokeVisible,
   };
 }

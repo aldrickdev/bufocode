@@ -3,18 +3,21 @@ import type { LucideIcon } from "lucide-react";
 
 import { cn } from "~/lib/utils";
 import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
+import { BufoStatusIcon, type BufoStatusKind } from "../BufoStatusIcon";
 
 export function TimelineSystemDivider(props: {
   readonly label: string;
   readonly detail?: ReactNode | null;
   readonly tone?: "neutral" | "danger";
   readonly icon?: LucideIcon;
+  readonly bufo?: BufoStatusKind;
   readonly showDetailSeparator?: boolean;
   readonly wrapDetail?: boolean;
   readonly actionLabel?: string;
   readonly onAction?: () => void;
 }) {
   const Icon = props.icon;
+  const resolvedBufo = props.bufo ?? (props.tone === "danger" && !Icon ? "bonk" : undefined);
   const content = (
     <>
       <span
@@ -23,7 +26,11 @@ export function TimelineSystemDivider(props: {
           props.wrapDetail && "shrink-0 whitespace-nowrap",
         )}
       >
-        {Icon ? <Icon className="size-3 shrink-0 self-center" /> : null}
+        {resolvedBufo ? (
+          <BufoStatusIcon kind={resolvedBufo} className="size-4 self-center" />
+        ) : Icon ? (
+          <Icon className="size-3 shrink-0 self-center" />
+        ) : null}
         {props.label}
       </span>
       {props.detail ? (

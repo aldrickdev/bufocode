@@ -59,6 +59,7 @@ import { InlineButton } from "../ui/button";
 import { DraftProjectName } from "./DraftProjectName";
 import { DraftHeroProjectHeading } from "./DraftHeroProjectHeading";
 import { TriageDraftHero } from "./TriageDraftHero";
+import { InteractiveBufoIcon } from "../BufoStatusIcon";
 
 const ADD_PROJECT_VALUE = "add-project";
 
@@ -249,6 +250,11 @@ export function DraftHeroHeadline({
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col items-center">
+      <InteractiveBufoIcon
+        kind="hello"
+        boopKinds={["hello", "woke", "done"]}
+        className="mb-3 size-14"
+      />
       {hasResolvedProject && !isScratchDraft ? (
         <DraftHeroProjectHeading projectName={resolvedProjectTitle ?? gt`Choose a project`}>
           {projectSelector}
