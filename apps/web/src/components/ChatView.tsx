@@ -406,11 +406,7 @@ import { useRightPanelSurfaceClose } from "../hooks/useRightPanelSurfaceClose";
 import { ComposerBannerStack, type ComposerBannerStackItem } from "./chat/ComposerBannerStack";
 import { modelFallbackBannerItem } from "./chat/ComposerUsageLimits";
 import { ComposerSurface } from "./chat/ComposerSurface";
-import {
-  ComposerBufoPerch,
-  ThreadRestingBufoRow,
-  resolveThreadBufoState,
-} from "./chat/ComposerBufoPerch";
+import { ComposerBufoPerch, resolveThreadBufoState } from "./chat/ComposerBufoPerch";
 import { resolveThreadSyncPhase } from "../threadSync";
 import { hasAvailableCompactionProvider } from "./chat/compaction.logic";
 import {
@@ -3765,22 +3761,9 @@ export default function ChatView(props: ChatViewProps) {
     },
     messages,
   );
-  const showRestingBufoFooter =
-    isServerThread &&
-    !isDraftHeroState &&
-    !isWorking &&
-    !isPreparingWorktree &&
-    !isCompacting &&
-    pendingHandoff === null &&
-    !hasThreadNow &&
-    threadStatusLine === null &&
-    pendingGuestMessageCount === 0 &&
-    !hasQueuedTurns &&
-    missingWorkspace === null;
   // The end of the timeline holds the thread's present and next turns: what it is doing now,
   // its lifecycle status, guest messages awaiting you, then your queued messages.
   const timelineFooter =
-    !showRestingBufoFooter &&
     pendingHandoff === null &&
     !hasThreadNow &&
     threadStatusLine === null &&
@@ -3800,11 +3783,6 @@ export default function ChatView(props: ChatViewProps) {
         )}
         <ThreadNow key={routeThreadKey} attention={attentionNow} work={workNow} goal={goalNow} />
         {threadStatusLine}
-        {showRestingBufoFooter ? (
-          <div className="chat-content-lane">
-            <ThreadRestingBufoRow state={threadBufoState} />
-          </div>
-        ) : null}
         {pendingGuestMessageCount > 0 && isServerThread && activeThread ? (
           <GuestPendingMessages
             threadRef={scopeThreadRef(activeThread.environmentId, activeThread.id)}
