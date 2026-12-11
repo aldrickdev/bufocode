@@ -51,7 +51,7 @@ import { textDirection } from "~/textDirection";
 import { useClientSettings } from "../../hooks/useSettings";
 import { GuestShareIndicator } from "./GuestShareControls";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
-import { BufoStatusIcon, type BufoStatusKind } from "../BufoStatusIcon";
+import { HoverBufoIcon, type BufoStatusKind } from "../BufoStatusIcon";
 
 interface ChatHeaderProps {
   activeThreadEnvironmentId: EnvironmentId;
@@ -66,7 +66,14 @@ interface ChatHeaderProps {
   onNewThreadInProject: () => void;
   onOpenProjectSettings?: (() => void) | undefined;
   onFindInThread?: ((threadRef: ScopedThreadRef) => void) | undefined;
-  statusBufo?: { readonly kind: BufoStatusKind; readonly label: string } | null | undefined;
+  statusBufo?:
+    | {
+        readonly kind: BufoStatusKind;
+        readonly hoverKind?: BufoStatusKind | undefined;
+        readonly label: string;
+      }
+    | null
+    | undefined;
 }
 
 function resolveRenameCommit(input: {
@@ -353,18 +360,12 @@ export const ChatHeader = memo(function ChatHeader({
         ) : null}
         <WorkspaceBreadcrumbItem current className="min-w-10 flex-1">
           {renamingTitle === null && statusBufo ? (
-            <SharedTooltipTrigger
-              render={
-                <span
-                  role="img"
-                  aria-label={statusBufo.label}
-                  className="inline-flex shrink-0 items-center"
-                />
-              }
+            <HoverBufoIcon
+              kind={statusBufo.kind}
+              hoverKind={statusBufo.hoverKind}
               label={statusBufo.label}
-            >
-              <BufoStatusIcon kind={statusBufo.kind} className="size-5" />
-            </SharedTooltipTrigger>
+              className="size-5"
+            />
           ) : null}
           {renamingTitle !== null ? (
             <input

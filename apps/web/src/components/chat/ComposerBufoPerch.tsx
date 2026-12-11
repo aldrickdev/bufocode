@@ -1,6 +1,6 @@
 import { msg } from "gt-react";
 import { m, type MessageResolver } from "~/i18n/messages";
-import { type BufoStatusKind, InteractiveBufoIcon } from "../BufoStatusIcon";
+import { type BufoStatusKind, HoverBufoIcon } from "../BufoStatusIcon";
 
 export interface ThreadBufoStateInput {
   readonly isDraft: boolean;
@@ -20,8 +20,8 @@ export interface ThreadBufoStateInput {
 
 export interface ThreadBufoState {
   readonly kind: BufoStatusKind;
+  readonly hoverKind: BufoStatusKind;
   readonly label: string;
-  readonly isResting: boolean;
 }
 
 export function resolveThreadBufoState(
@@ -29,52 +29,100 @@ export function resolveThreadBufoState(
   resolve: MessageResolver = m,
 ): ThreadBufoState {
   if (input.isPreparingWorktree) {
-    return { kind: "preparing", label: resolve(msg("Preparing worktree")), isResting: false };
+    return {
+      kind: "preparing",
+      hoverKind: "builder",
+      label: resolve(msg("Preparing worktree")),
+    };
   }
   if (input.isCompacting) {
-    return { kind: "compacting", label: resolve(msg("Compacting context")), isResting: false };
+    return {
+      kind: "compacting",
+      hoverKind: "zap",
+      label: resolve(msg("Compacting context")),
+    };
   }
   if (input.hasPendingApproval) {
-    return { kind: "approval", label: resolve(msg("Waiting for approval")), isResting: false };
+    return {
+      kind: "approval",
+      hoverKind: "request",
+      label: resolve(msg("Waiting for approval")),
+    };
   }
   if (input.hasPendingUserInput) {
-    return { kind: "input", label: resolve(msg("Waiting for input")), isResting: false };
+    return {
+      kind: "input",
+      hoverKind: "chat",
+      label: resolve(msg("Waiting for input")),
+    };
   }
   if (input.isWorking) {
-    return { kind: "working", label: resolve(msg("Working")), isResting: false };
+    return {
+      kind: "working",
+      hoverKind: "workingTimeline",
+      label: resolve(msg("Working")),
+    };
   }
   if (input.hasBackgroundWork) {
     return {
       kind: "waiting",
+      hoverKind: "inspect",
       label: resolve(msg("Waiting on background work")),
-      isResting: false,
     };
   }
   if (input.isOffline) {
-    return { kind: "offline", label: resolve(msg("Offline")), isResting: true };
+    return {
+      kind: "offline",
+      hoverKind: "bonk",
+      label: resolve(msg("Offline")),
+    };
   }
   if (input.hasError) {
-    return { kind: "failed", label: resolve(msg("Run failed")), isResting: true };
+    return {
+      kind: "failed",
+      hoverKind: "bonk",
+      label: resolve(msg("Run failed")),
+    };
   }
   if (input.hasPlanReady) {
-    return { kind: "plan", label: resolve(msg("Plan ready")), isResting: true };
+    return {
+      kind: "plan",
+      hoverKind: "done",
+      label: resolve(msg("Plan ready")),
+    };
   }
   if (input.isSnoozed) {
-    return { kind: "snoozed", label: resolve(msg("Snoozed")), isResting: true };
+    return {
+      kind: "snoozed",
+      hoverKind: "woke",
+      label: resolve(msg("Snoozed")),
+    };
   }
   if (input.isSettled) {
-    return { kind: "settled", label: resolve(msg("Settled")), isResting: true };
+    return {
+      kind: "settled",
+      hoverKind: "done",
+      label: resolve(msg("Settled")),
+    };
   }
   if (input.isWoke) {
-    return { kind: "woke", label: resolve(msg("Woke from snooze")), isResting: true };
+    return {
+      kind: "woke",
+      hoverKind: "hello",
+      label: resolve(msg("Woke from snooze")),
+    };
   }
   if (input.isDraft) {
-    return { kind: "hello", label: resolve(msg("Ready to start")), isResting: true };
+    return {
+      kind: "idle",
+      hoverKind: "chat",
+      label: resolve(msg("Ready to start")),
+    };
   }
   return {
     kind: "idle",
+    hoverKind: "hello",
     label: resolve(msg("Ready")),
-    isResting: true,
   };
 }
 
@@ -85,13 +133,12 @@ export function ComposerBufoPerch(props: { readonly state: ThreadBufoState }) {
       data-slot="composer-bufo-perch"
       className="pointer-events-none absolute -top-7 left-4 z-20 flex items-end"
     >
-      <InteractiveBufoIcon
+      <HoverBufoIcon
         kind={state.kind}
-        hoverKind={state.isResting ? "hello" : undefined}
-        boopKinds={state.isResting ? ["hello", "done", "woke"] : ["done", "hello", "zap"]}
+        hoverKind={state.hoverKind}
         label={state.label}
         className="size-7 drop-shadow-xs"
-        buttonClassName="pointer-events-auto"
+        wrapperClassName="pointer-events-auto"
       />
     </div>
   );
