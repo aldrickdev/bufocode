@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { T3Wordmark } from "../T3Wordmark";
+import { BufoStatusIcon } from "../BufoStatusIcon";
 
 export function StandalonePage({ children }: { readonly children: ReactNode }) {
   return (
@@ -23,10 +23,16 @@ export function StandalonePageHeader({
   return (
     <>
       <div className="flex items-baseline justify-between gap-3 text-muted-foreground">
-        <span className="flex items-baseline gap-1.5" role="img" aria-label="T3 Code">
-          <T3Wordmark className="h-3 w-auto shrink-0 text-foreground" aria-hidden />
-          {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark */}
-          <span className="text-lg font-medium tracking-tight">Code</span>
+        <span className="flex items-center gap-2" role="img" aria-label="BufoCode">
+          <BufoStatusIcon kind="coding" className="size-7" />
+          <span className="text-lg font-semibold tracking-tight text-foreground">
+            {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark */}
+            {"Bufo"}
+            <span className="font-medium text-muted-foreground">
+              {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark */}
+              {"Code"}
+            </span>
+          </span>
         </span>
         {context ? <span className="text-sm">{context}</span> : null}
       </div>

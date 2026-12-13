@@ -24,6 +24,7 @@ import { ThreadFindTimelineContext } from "./ThreadFindProvider";
 import { MarkdownFindContext } from "./markdownFindContext";
 import { ChatCanvasTimelineContext } from "./ChatCanvasContext";
 import { WorkLogBlock } from "./WorkLog";
+import { BufoStatusIcon } from "../BufoStatusIcon";
 import { TimelinePendingApprovalRow } from "./TimelinePendingApprovalRow";
 import type { WorktreeSetupSnapshot } from "@t3tools/contracts";
 import { deriveTimelineMinimapItems } from "./timelineMinimapItems";
@@ -75,14 +76,10 @@ import { type ChatFileAttachment, type TurnDiffSummary } from "../../types";
 import {
   ArrowRightIcon,
   BotIcon,
-  CircleAlertIcon,
-  MessageSquareIcon,
   MessagesSquareIcon,
-  Minimize2Icon,
   ChevronDownIcon,
   ChevronRightIcon,
 } from "lucide-react";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty";
 import { Skeleton } from "../ui/skeleton";
 import { ExpandedImagePreview } from "./ExpandedImagePreview";
 import {
@@ -1707,19 +1704,12 @@ const ConversationTimeline = memo(function ConversationTimeline({
             </div>
           )}
           {hideEmptyPlaceholder ? null : (
-            <Empty size="compact">
-              <EmptyMedia variant="icon">
-                <MessageSquareIcon />
-              </EmptyMedia>
-              <EmptyHeader>
-                <EmptyTitle>
-                  <T>No messages yet</T>
-                </EmptyTitle>
-                <EmptyDescription>
-                  <T>Send a message to start the conversation.</T>
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
+            <div className="flex flex-col items-center gap-3">
+              <BufoStatusIcon kind="hello" className="size-20" />
+              <p className="text-sm text-muted-foreground">
+                <T>Send a message to start the conversation.</T>
+              </p>
+            </div>
           )}
         </div>
       </>
@@ -2102,11 +2092,7 @@ function ContextCompactionTimelineRow({
       : row.label;
   const content = (
     <span className="flex min-w-0 items-center gap-1.5">
-      {row.failed ? (
-        <CircleAlertIcon aria-hidden="true" className="size-3 shrink-0" />
-      ) : (
-        <Minimize2Icon aria-hidden="true" className="size-3" />
-      )}
+      <BufoStatusIcon kind={row.failed ? "bonk" : "compacting"} className="size-5" />
       {row.tokenCounts ? (
         <>
           {row.title ? (

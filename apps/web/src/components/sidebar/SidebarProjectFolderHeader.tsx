@@ -13,15 +13,16 @@ import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
 import { useUiStateStore } from "../../uiStateStore";
 import { resolveSidebarFolderDot, resolveThreadLastVisitedAt } from "../Sidebar.logic";
 import { ProjectFavicon } from "../ProjectFavicon";
+import { BufoStatusIcon, type BufoStatusKind } from "../BufoStatusIcon";
 import { Button } from "../ui/button";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
-const FOLDER_DOT_CLASS_NAME = {
-  attention: "bg-warning",
-  failed: "bg-error",
-  unread: "bg-success",
-  working: "bg-info",
-} as const;
+const FOLDER_DOT_BUFO = {
+  attention: "approval",
+  failed: "failed",
+  unread: "done",
+  working: "working",
+} as const satisfies Record<string, BufoStatusKind>;
 
 const FOLDER_DOT_LABEL = {
   attention: msg({ context: "project folder status, read after its name" })`, needs you`,
@@ -105,7 +106,8 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
           {group.displayName}
         </span>
         {dot ? (
-          <span className={cn("size-1.5 shrink-0 rounded-full", FOLDER_DOT_CLASS_NAME[dot])}>
+          <span className="inline-flex shrink-0 items-center justify-center">
+            <BufoStatusIcon kind={FOLDER_DOT_BUFO[dot]} className="size-5" />
             <span className="sr-only">{m(FOLDER_DOT_LABEL[dot])}</span>
           </span>
         ) : null}

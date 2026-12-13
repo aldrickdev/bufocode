@@ -32,6 +32,7 @@ import {
 } from "./MessagesTimeline.logic";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { Spinner } from "../ui/spinner";
+import { BufoStatusIcon } from "../BufoStatusIcon";
 import { WorktreeSetupCard } from "./WorktreeSetupCard";
 import { cn } from "~/lib/utils";
 import { type TimestampFormat } from "@t3tools/contracts/settings";
@@ -413,10 +414,14 @@ export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: 
     <div className="border-b border-border/60 pb-2 pt-1">
       <div
         className={cn(
-          "flex min-w-0 gap-2 text-sm leading-relaxed text-muted-foreground tabular-nums",
-          agents ? "min-h-6 items-center" : "h-6 items-baseline px-1",
+          "flex min-h-8 min-w-0 items-center gap-2.5 text-sm leading-relaxed text-muted-foreground tabular-nums",
+          agents ? "" : "px-1",
         )}
       >
+        <BufoStatusIcon
+          kind={isPreparingWorktree ? "preparing" : compacting ? "compacting" : "workingTimeline"}
+          className="size-8"
+        />
         {agents ? (
           <WorkDisclosure
             label={label}

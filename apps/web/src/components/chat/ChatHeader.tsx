@@ -53,6 +53,7 @@ import { textDirection } from "~/textDirection";
 import { useClientSettings } from "../../hooks/useSettings";
 import { GuestShareIndicator } from "./GuestShareControls";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { HoverBufoIcon, type BufoStatusKind } from "../BufoStatusIcon";
 
 interface ChatHeaderProps {
   activeThreadEnvironmentId: EnvironmentId;
@@ -68,6 +69,14 @@ interface ChatHeaderProps {
   onNewThreadInProject?: (() => void) | undefined;
   onOpenProjectSettings?: (() => void) | undefined;
   onFindInThread?: ((threadRef: ScopedThreadRef) => void) | undefined;
+  statusBufo?:
+    | {
+        readonly kind: BufoStatusKind;
+        readonly hoverKind?: BufoStatusKind | undefined;
+        readonly label: string;
+      }
+    | null
+    | undefined;
 }
 
 function resolveRenameCommit(input: {
@@ -93,6 +102,7 @@ export const ChatHeader = memo(function ChatHeader({
   onNewThreadInProject,
   onOpenProjectSettings,
   onFindInThread,
+  statusBufo,
 }: ChatHeaderProps) {
   const gt = useGT();
   const projects = useProjects();
@@ -370,6 +380,14 @@ export const ChatHeader = memo(function ChatHeader({
           </>
         ) : null}
         <WorkspaceBreadcrumbItem current className="min-w-10 flex-1">
+          {renamingTitle === null && statusBufo ? (
+            <HoverBufoIcon
+              kind={statusBufo.kind}
+              hoverKind={statusBufo.hoverKind}
+              label={statusBufo.label}
+              className="size-5"
+            />
+          ) : null}
           {renamingTitle !== null ? (
             <input
               autoFocus
