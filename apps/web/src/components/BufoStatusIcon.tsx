@@ -35,7 +35,7 @@ import workingBufo from "../assets/bufo/working.gif";
 import worldBufo from "../assets/bufo/world.png";
 import wrenchBufo from "../assets/bufo/wrench.png";
 import zapBufo from "../assets/bufo/zap.png";
-import { useState } from "react";
+import { useState, type AnimationEventHandler } from "react";
 import { cn } from "../lib/utils";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 
@@ -82,13 +82,18 @@ export const BUFO_STATUS_ASSETS = {
 
 export type BufoStatusKind = keyof typeof BUFO_STATUS_ASSETS;
 
-export function BufoStatusIcon(props: { kind: BufoStatusKind; className?: string | undefined }) {
+export function BufoStatusIcon(props: {
+  kind: BufoStatusKind;
+  className?: string | undefined;
+  onAnimationStart?: AnimationEventHandler<HTMLImageElement> | undefined;
+}) {
   return (
     <img
       src={BUFO_STATUS_ASSETS[props.kind]}
       alt=""
       aria-hidden
       draggable={false}
+      onAnimationStart={props.onAnimationStart}
       className={cn("inline-block shrink-0 object-contain select-none", props.className)}
     />
   );

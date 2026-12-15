@@ -1,5 +1,5 @@
-import { msg } from "gt-react";
-import { m, type MessageResolver } from "~/i18n/messages";
+import { mSource, msg } from "gt-react";
+import type { MessageResolver } from "~/i18n/messages";
 import { type BufoStatusKind, HoverBufoIcon } from "../BufoStatusIcon";
 
 export interface ThreadBufoStateInput {
@@ -26,7 +26,7 @@ export interface ThreadBufoState {
 
 export function resolveThreadBufoState(
   input: ThreadBufoStateInput,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): ThreadBufoState {
   if (input.isPreparingWorktree) {
     return {
