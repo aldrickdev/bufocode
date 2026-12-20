@@ -19,7 +19,6 @@ import {
 } from "@t3tools/shared/threadPullRequests";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import {
-  resolveEnvironmentMachineKind,
   type EnvironmentId,
   type ProjectId,
   type PullRequestSummary,
@@ -32,7 +31,11 @@ import { mSource, msg, T, useGT, useMessages, Var, plural, part, select } from "
 import { FolderGit2Icon } from "lucide-react";
 import { BufoStatusIcon } from "./BufoStatusIcon";
 import type { MessageResolver } from "../i18n/messages";
-import { useEnvironment, usePrimaryEnvironmentId } from "../state/environments";
+import {
+  useEnvironmentLabel,
+  useEnvironmentMachineKind,
+  usePrimaryEnvironmentId,
+} from "../state/environments";
 import { EnvironmentMachineIcon } from "./EnvironmentMachineIcon";
 import { useProject } from "../state/entities";
 import {
@@ -1382,14 +1385,13 @@ export function ThreadRowTrailingStatus({ thread }: { thread: SidebarThreadSumma
     environmentId: thread.environmentId,
     threadId: thread.id,
   });
-  const environment = useEnvironment(thread.environmentId);
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const isRemoteThread = thread.environmentId !== primaryEnvironmentId;
-  const remoteEnvLabel = environment?.label ?? null;
+  const remoteEnvLabel = useEnvironmentLabel(isRemoteThread ? thread.environmentId : null);
   const threadEnvironmentLabel = isRemoteThread
     ? (remoteEnvLabel ?? gt({ context: "machine location" })`Remote`)
     : null;
-  const remoteMachine = resolveEnvironmentMachineKind(environment?.serverConfig ?? null);
+  const remoteMachine = useEnvironmentMachineKind(isRemoteThread ? thread.environmentId : null);
   const terminalStatus = terminalStatusFromRunningIds(runningTerminalIds, m);
 
   if (!terminalStatus && !isRemoteThread) {
