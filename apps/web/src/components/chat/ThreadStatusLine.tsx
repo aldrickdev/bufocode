@@ -1,9 +1,9 @@
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { isIndefiniteSnooze, snoozeWakeLabel } from "@t3tools/client-runtime/state/thread-settled";
 import { useGT, useMessages } from "gt-react";
 import type { ReactNode } from "react";
 
 import { useNowMinute } from "../../hooks/useNowMinute";
-import { formatRelativeTimeLabel } from "../../timestampFormat";
 import { BufoStatusIcon } from "../BufoStatusIcon";
 import { InlineButton } from "../ui/button";
 
@@ -79,7 +79,7 @@ export function SettledThreadStatusLine(props: {
       icon={<BufoStatusIcon kind="settled" className="size-5" />}
       label={
         props.settledAt
-          ? gt`Settled ${{ time: formatRelativeTimeLabel(props.settledAt, nowMs, messages) }}`
+          ? gt`Settled ${{ time: formatRelativeTimeLabel(props.settledAt, messages, nowMs) }}`
           : gt({ context: "thread status" })`Settled`
       }
       clockMinute={nowMinute}
